@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chaos Controller Deployment View</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div>
+      <h1>Deployment Replica View</h1>
+      <p>Maps Kubernetes Deployments to their managed Pods via label selectors, surfaces container lifecycle details from PodStatus, and applies scale and Pod recycle operations through API-driven Kubernetes control flows.</p>
+      <pre class="arch-diagram">k8 Kubernetes Architecture
+Browser
+  └─> Service: chaos-controller-frontend (LoadBalancer :80)
+       └─> Deployment: chaos-controller-frontend (nginx)
+            ├─ serves UI static files
+            └─ proxies /chaos-controller/* -> Service: chaos-controller (:8081)
+                                          └─> Deployment: chaos-controller (Flask API :80)
+                                               └─> Kubernetes API (pods/deployments CRUD/scale)
+
+External demo path
+Browser
+  └─> Service: demo-app (LoadBalancer :80 / NodePort :30001)
+       └─> Deployment: demo-app (replicas workload)</pre>
+    </div>
+    <div class="controls">
+      <label>
+        API Base
+        <input id="apiBase" type="text" placeholder="/chaos-controller">
+      </label>
+      <label>
+        Namespace
+        <input id="namespace" type="text" placeholder="default">
+      </label>
+      <button id="refreshNow" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <section class="statusbar">
+    <span id="connectionState" class="pill">Connecting...</span>
+    <span id="lastUpdated" class="muted">Last updated: -</span>
+  </section>
+
+  <section class="board">
+    <h2>Deployments And Replica Pods</h2>
+    <div id="deploymentTree" class="tree-list"></div>
+  </section>
+</main>
+
+<script src="index.js"></script>
+</body>
+</html>

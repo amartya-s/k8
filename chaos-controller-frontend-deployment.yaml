@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaos-controller-frontend
+  labels:
+    app: chaos-controller-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chaos-controller-frontend
+  template:
+    metadata:
+      name: chaos-controller-frontend
+      labels:
+        app: chaos-controller-frontend
+    spec:
+      containers:
+        - name: chaos-controller-frontend
+          image: nginx
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          volumeMounts:
+            - name: frontend-static
+              mountPath: /usr/share/nginx/html
+            - name: frontend-static
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: frontend-static
+          hostPath:
+            path: /static-files
+      restartPolicy: Always
+#minikube start --driver=qemu --mount=true --mount-string=/Users/amartyasarkar/PycharmProjects/k8/chaos-controller/frontend/:/static-files

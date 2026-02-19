@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaos-controller
+  labels:
+    app: chaos-controller
+spec:
+  
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chaos-controller
+  template:
+    metadata:
+      name: chaos-controller
+      labels:
+        app: chaos-controller
+    spec:
+      serviceAccountName: chaos-controller-sa
+      containers:
+        - name: chaos-controller
+          image: chaos-controller-image
+          imagePullPolicy: Never
+          command: ["python","-m", "flask","--app", "app/app.py", "run", "--host=0.0.0.0", "--port=80"]
+          ports:
+            - containerPort: 80
+              protocol: TCP
+      restartPolicy: Always
