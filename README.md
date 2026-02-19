@@ -7,7 +7,6 @@ Kubernetes sandbox with three workloads:
 - `demo-app`: Nginx sample workload used as a target for scale/terminate actions.
 
 ## Architecture
-
 ```text
 Browser
   -> Service chaos-controller-frontend (LoadBalancer :80)
@@ -103,3 +102,4 @@ Base URL inside frontend defaults to `/chaos-controller`.
 - Clicking a `demo-app` pod opens demo app URL (default `http://<host>:30001`, overridable with `?demoAppUrl=`).
 - API base is configurable in UI and via `?apiBase=`.
 
+![img.png](img.png)
