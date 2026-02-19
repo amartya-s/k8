@@ -384,21 +384,12 @@ button:disabled {
   font-size: 12px;
 }
 
-.restart {
-  background: #2563eb;
-  padding: 8px 10px;
-  font-size: 12px;
-  margin-right: 6px;
-}
-
-.restart,
 .terminate,
 .scale-up,
 .scale-down {
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 
-.restart:hover,
 .terminate:hover,
 .scale-up:hover,
 .scale-down:hover {

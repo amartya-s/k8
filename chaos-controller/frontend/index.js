@@ -224,12 +224,6 @@ function renderTree(deployments, pods) {
                 </div>
                 <div>
                   <button
-                    class="restart"
-                    data-action="restart"
-                    data-name="${podName}"
-                    data-namespace="${safeNamespace}"
-                  >Restart</button>
-                  <button
                     class="terminate"
                     data-action="terminate"
                     data-name="${podName}"
@@ -252,8 +246,6 @@ function renderTree(deployments, pods) {
         >
           <button
             class="collapse-arrow"
-            data-action="toggle-collapse"
-            data-key="${deploymentKey}"
             aria-label="${isCollapsed ? "Expand deployment" : "Collapse deployment"}"
             aria-expanded="${isCollapsed ? "false" : "true"}"
           >
@@ -324,18 +316,6 @@ async function terminatePod(name, namespace) {
   }
 }
 
-async function restartPod(name, namespace) {
-  try {
-    await requestJson(`/namespaces/${encodeURIComponent(namespace)}/pods/${encodeURIComponent(name)}/restart`, {
-      method: "POST",
-    });
-  } catch (error) {
-    setConnection(false, `Restart failed: ${error.message}`);
-  } finally {
-    await refreshAll();
-  }
-}
-
 async function scaleUpDeployment(name, namespace) {
   try {
     await requestJson(
@@ -368,19 +348,22 @@ async function scaleDownDeployment(name, namespace) {
   }
 }
 
+function toggleDeploymentCollapse(key) {
+  if (!key) return;
+  if (expandedDeployments.has(key)) {
+    expandedDeployments.delete(key);
+  } else {
+    expandedDeployments.add(key);
+  }
+  renderTree(latestDeployments, latestPods);
+}
+
 deploymentTree.addEventListener("click", (event) => {
   const actionTarget = event.target.closest("[data-action]");
   if (!actionTarget) {
     const deploymentCard = event.target.closest(".deployment-box");
     if (!deploymentCard) return;
-    const key = deploymentCard.dataset.deploymentKey;
-    if (!key) return;
-    if (expandedDeployments.has(key)) {
-      expandedDeployments.delete(key);
-    } else {
-      expandedDeployments.add(key);
-    }
-    renderTree(latestDeployments, latestPods);
+    toggleDeploymentCollapse(deploymentCard.dataset.deploymentKey);
     return;
   }
 
@@ -391,24 +374,10 @@ deploymentTree.addEventListener("click", (event) => {
     return;
   }
 
-  if (action === "toggle-collapse") {
-    const key = actionTarget.dataset.key;
-    if (!key) return;
-    if (expandedDeployments.has(key)) {
-      expandedDeployments.delete(key);
-    } else {
-      expandedDeployments.add(key);
-    }
-    renderTree(latestDeployments, latestPods);
-    return;
-  }
-
   if (!name || !namespace) return;
 
   if (action === "terminate") {
     terminatePod(name, namespace);
-  } else if (action === "restart") {
-    restartPod(name, namespace);
   } else if (action === "scale-up") {
     scaleUpDeployment(name, namespace);
   } else if (action === "scale-down") {

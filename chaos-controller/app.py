@@ -1,9 +1,7 @@
-import os
 from flask import Flask, jsonify, request
 from kubernetes import client, config
 from kubernetes.client.rest import ApiException
 from kubernetes.config.config_exception import ConfigException
-import logging
 
 app = Flask(__name__)
 
@@ -86,33 +84,7 @@ def list_pods(namespace=None):
     v1 = client.CoreV1Api()
     ns = resolve_namespace(namespace)
     pod_list = v1.list_namespaced_pod(namespace=ns, watch=False)
-    logging.debug(f"Pod list: {pod_list}")
     return jsonify([pod_to_dict(pod) for pod in pod_list.items])
-
-
-@app.post("/namespaces/<namespace>/pods")
-def create_pod(namespace):
-    load_kube_config()
-    v1 = client.CoreV1Api()
-    body = request.get_json(silent=True)
-    if not body:
-        return jsonify({"error": "pod manifest required"}), 400
-    try:
-        pod = v1.create_namespaced_pod(namespace=namespace, body=body)
-    except ApiException as exc:
-        return jsonify({"error": exc.reason, "status": exc.status, "body": exc.body}), exc.status
-    return jsonify(pod_to_dict(pod)), 201
-
-
-@app.get("/namespaces/<namespace>/pods/<name>")
-def get_pod(namespace, name):
-    load_kube_config()
-    v1 = client.CoreV1Api()
-    try:
-        pod = v1.read_namespaced_pod(name=name, namespace=namespace)
-    except ApiException as exc:
-        return jsonify({"error": exc.reason, "status": exc.status, "body": exc.body}), exc.status
-    return jsonify(pod_to_dict(pod))
 
 
 @app.get("/deployments")
@@ -154,25 +126,6 @@ def scale_deployment(namespace, name):
     return jsonify(deployment_to_dict(deployment))
 
 
-@app.post("/namespaces/<namespace>/pods/<name>/restart")
-def restart_pod(namespace, name):
-    load_kube_config()
-    v1 = client.CoreV1Api()
-    try:
-        result = v1.delete_namespaced_pod(name=name, namespace=namespace)
-    except ApiException as exc:
-        return jsonify({"error": exc.reason, "status": exc.status, "body": exc.body}), exc.status
-    return jsonify(
-        {
-            "name": name,
-            "namespace": namespace,
-            "action": "restart",
-            "status": result.status.to_dict(),
-            "details": result.to_dict(),
-        }
-    )
-
-
 @app.delete("/namespaces/<namespace>/pods/<name>")
 def delete_pod(namespace, name):
     load_kube_config()
@@ -189,31 +142,3 @@ def delete_pod(namespace, name):
             "details": result.to_dict(),
         }
     )
-
-
-@app.patch("/namespaces/<namespace>/pods/<name>")
-def patch_pod(namespace, name):
-    load_kube_config()
-    v1 = client.CoreV1Api()
-    body = request.get_json(silent=True)
-    if not body:
-        return jsonify({"error": "patch body required"}), 400
-    try:
-        pod = v1.patch_namespaced_pod(name=name, namespace=namespace, body=body)
-    except ApiException as exc:
-        return jsonify({"error": exc.reason, "status": exc.status, "body": exc.body}), exc.status
-    return jsonify(pod_to_dict(pod))
-
-
-@app.put("/namespaces/<namespace>/pods/<name>")
-def replace_pod(namespace, name):
-    load_kube_config()
-    v1 = client.CoreV1Api()
-    body = request.get_json(silent=True)
-    if not body:
-        return jsonify({"error": "pod manifest required"}), 400
-    try:
-        pod = v1.replace_namespaced_pod(name=name, namespace=namespace, body=body)
-    except ApiException as exc:
-        return jsonify({"error": exc.reason, "status": exc.status, "body": exc.body}), exc.status
-    return jsonify(pod_to_dict(pod))

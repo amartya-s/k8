@@ -11,7 +11,7 @@
   <header class="topbar">
     <div>
       <h1>Deployment Replica View</h1>
-      <p>Maps Kubernetes Deployments to their managed Pods via label selectors, surfaces container lifecycle details from PodStatus, and applies scale and Pod recycle operations through API-driven Kubernetes control flows.</p>
+      <p>Maps Kubernetes Deployments to managed Pods via label selectors, surfaces container lifecycle details from PodStatus, and applies deployment scaling and pod deletion operations through Kubernetes API-backed control flows.</p>
       <pre class="arch-diagram">k8 Kubernetes Architecture
 Browser
   └─> Service: chaos-controller-frontend (LoadBalancer :80)
@@ -19,7 +19,7 @@ Browser
             ├─ serves UI static files
             └─ proxies /chaos-controller/* -> Service: chaos-controller (:8081)
                                           └─> Deployment: chaos-controller (Flask API :80)
-                                               └─> Kubernetes API (pods/deployments CRUD/scale)
+                                               └─> Kubernetes API (pods/deployments read + delete + scale)
 
 External demo path
 Browser

@@ -21,7 +21,7 @@ spec:
         - name: chaos-controller
           image: chaos-controller-image
           imagePullPolicy: Never
-          command: ["python","-m", "flask","--app", "app/app.py", "run", "--host=0.0.0.0", "--port=80"]
+          command: ["python","-m", "flask","--app", "app.py", "run", "--host=0.0.0.0", "--port=80"]
           ports:
             - containerPort: 80
               protocol: TCP
